@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mi_nav"
+    app:startDestination="@id/fragmentoA">
+
+    <fragment
+        android:id="@+id/fragmentoA"
+        android:name="com.example.fragmentos.FragmentoA"
+        android:label="fragment_fragmento_a"
+        tools:layout="@layout/fragment_fragmento_a" >
+        <action
+            android:id="@+id/action_fragmentoA_to_fragmentoB"
+            app:destination="@id/fragmentoB" />
+    </fragment>
+    <fragment
+        android:id="@+id/fragmentoB"
+        android:name="com.example.fragmentos.FragmentoB"
+        android:label="fragment_fragmento_b"
+        tools:layout="@layout/fragment_fragmento_b" >
+        <action
+            android:id="@+id/action_fragmentoB_to_fragmentoA"
+            app:destination="@id/fragmentoA" />
+    </fragment>
+</navigation>
