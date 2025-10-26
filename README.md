@@ -217,3 +217,113 @@ val args: FragmentBArgs by navArgs()
 val message = args.message
 textView.text = message
 ```
+
+
+## 7. Uso de ViewModels en Fragments
+
+En Android, los **ViewModels** permiten almacenar y gestionar datos relacionados con la UI de manera **independiente del ciclo de vida** de la Activity o Fragment. Esto evita pérdidas de datos al rotar la pantalla o navegar entre fragments.
+
+### 7.1 Tipos de ViewModel
+
+### 1️⃣ ViewModel propio del Fragment
+
+- Se crea con `by viewModels()` dentro del fragment.
+- Su **alcance** es únicamente el fragmento.
+- Se destruye cuando el fragmento se destruye.
+
+```kotlin
+class FragmentoA : Fragment() {
+
+    private val fragmentoAViewModel: FragmentoAViewModel by viewModels()
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        fragmentoAViewModel.text.observe(viewLifecycleOwner) { value ->
+            binding.tvMessage.text = value
+        }
+    }
+}
+```
+
+> Ideal para datos locales al fragmento, como estado de widgets o variables temporales.
+>
+
+---
+
+### 2️⃣ ViewModel compartido con la Activity
+
+- Se crea con `by activityViewModels()` dentro del fragmento.
+- Su **alcance** es la Activity y todos sus fragments.
+- Permite **compartir datos entre fragments** de manera segura.
+
+```kotlin
+class FragmentoA : Fragment() {
+
+    private val mainViewModel: MainViewModel by activityViewModels()
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.btnSend.setOnClickListener {
+            mainViewModel.message.value = binding.etMessage.text.toString()
+        }
+    }
+}
+```
+
+En otro fragmento (FragmentoB), se puede observar el mismo `mainViewModel`:
+
+```kotlin
+class FragmentoB : Fragment() {
+
+    private val mainViewModel: MainViewModel by activityViewModels()
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        mainViewModel.message.observe(viewLifecycleOwner) { value ->
+            binding.tvMessage.text = value
+        }
+    }
+}
+```
+
+---
+
+### 7.2 Comparación de alcances
+
+| Tipo de ViewModel | Creación | Alcance | Persistencia al rotar |
+| --- | --- | --- | --- |
+| Propio del Fragment | `by viewModels()` | Solo el Fragment | Sí, mientras exista el fragmento |
+| Compartido con Activity | `by activityViewModels()` | Activity + Fragments | Sí, mientras exista la Activity |
+
+### 7.3 Buenas prácticas
+
+1. Usar **fragmento propio** para datos locales y temporales.
+2. Usar **ViewModel compartido** para comunicación entre fragments o datos persistentes de la Activity.
+3. Observar **LiveData** con `viewLifecycleOwner` para respetar el ciclo de vida del fragmento.
+4. Evitar almacenar referencias a vistas o contextos dentro del ViewModel.
+
+---
+
+### 7.4 Ejemplo práctico integrado con Navigation
+
+- FragmentoA envía un texto a FragmentoB usando **ViewModel compartido**:
+
+```
+// FragmentoA.kt
+binding.btnSend.setOnClickListener {
+    mainViewModel.message.value = binding.etMessage.text.toString()
+    findNavController().navigate(R.id.action_fragmentoA_to_fragmentoB)
+}
+
+// FragmentoB.kt
+mainViewModel.message.observe(viewLifecycleOwner) { msg ->
+    binding.tvMessage.text = msg
+}
+```
+
+Diagrama conceptual ASCII:
+
+```kotlin
+MainActivity
+ ├─ NavHostFragment
+ │    ├─ FragmentoA -> envía datos -> mainViewModel
+ │    └─ FragmentoB -> observa datos <- mainViewModel
+```
+
